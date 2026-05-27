@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Financial Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://s3.tradingview.com/tv.js"></script>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg,#1d2b64,#f8cdda);
+            color: white;
+        }
+
+        h2 {
+            text-align: center;
+        }
+
+        .container {
+            width: 90%;
+            margin: auto;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            margin: 20px;
+            border-radius: 20px;
+        }
+
+        input, button {
+            padding: 12px;
+            margin: 10px;
+            border-radius: 10px;
+            border: none;
+            width: 200px;
+        }
+
+        button {
+            background: #00c6ff;
+            color: white;
+            cursor: pointer;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .result {
+            font-size: 18px;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        canvas {
+            width: 350px !important;
+            height: 250px !important;
+        }
+
+        .chart-box {
+            width: 400px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>🚀 AI Financial Dashboard (India)</h2>
+
+<div class="container">
+
+    <!-- INPUT -->
+    <div class="card center">
+        <input type="number" id="income" placeholder="Income">
+        <input type="number" id="expense" placeholder="Expense">
+        <input type="number" id="savings" placeholder="Savings"><br>
+
+        <button onclick="analyze()">Analyze</button>
+    </div>
+
+    <!-- RESULT -->
+    <div class="card result" id="result"></div>
+
+    <!-- CHARTS -->
+    <div class="grid">
+
+        <div class="card chart-box">
+            <h3>📊 Expense vs Savings</h3>
+            <canvas id="barChart"></canvas>
+        </div>
+
+        <div class="card chart-box">
+            <h3>🥧 Budget Distribution</h3>
+            <canvas id="pieChart"></canvas>
+        </div>
+
+        <div class="card chart-box">
+            <h3>📈 Savings Growth</h3>
+            <canvas id="lineChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- SENSEX -->
+    <div class="card">
+        <h3>📈 Sensex (Indian Market)</h3>
+        <div id="stock_chart"></div>
+    </div>
+
+    <!-- GOLD -->
+    <div class="card">
+        <h3>🥇 Gold Price</h3>
+        <div id="gold_chart"></div>
+    </div>
+
+    <!-- SILVER -->
+    <div class="card">
+        <h3>🥈 Silver Price</h3>
+        <div id="silver_chart"></div>
+    </div>
+
+</div>
+
+<script>
+
+function analyze() {
+    let income = parseFloat(document.getElementById("income").value);
+    let expense = parseFloat(document.getElementById("expense").value);
+    let savings = parseFloat(document.getElementById("savings").value);
+
+    let remaining = income - expense - savings;
+
+    let saveRatio = savings / income;
+
+    // 💡 INVESTMENT RECOMMENDATION
+    let advice = "";
+    if (saveRatio < 0.1) {
+        advice = "🔴 High Risk: Save more before investing";
+    } else if (saveRatio < 0.3) {
+        advice = "🟡 Medium: Start SIP (₹2000/month)";
+    } else {
+        advice = "🟢 Good: Invest in stocks & diversify portfolio";
+    }
+
+    // RESULT
+    document.getElementById("result").innerHTML =
+        `💡 Income: ₹${income} <br>
+         💸 Expense: ₹${expense} <br>
+         💰 Savings: ₹${savings} <br>
+         📊 Remaining: ₹${remaining} <br><br>
+         💡 Recommendation: ${advice}`;
+
+    // REMOVE OLD CHARTS
+    Chart.getChart("barChart")?.destroy();
+    Chart.getChart("pieChart")?.destroy();
+    Chart.getChart("lineChart")?.destroy();
+
+    // BAR
+    new Chart(document.getElementById('barChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Expense', 'Savings'],
+            datasets: [{
+                label: 'Amount',
+                data: [expense, savings],
+                backgroundColor: ['#ff6b6b','#1dd1a1']
+            }]
+        }
+    });
+
+    // PIE
+    new Chart(document.getElementById('pieChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Expense', 'Savings', 'Remaining'],
+            datasets: [{
+                data: [expense, savings, remaining],
+                backgroundColor: ['#ff9f43','#1dd1a1','#54a0ff']
+            }]
+        }
+    });
+
+    // LINE
+    new Chart(document.getElementById('lineChart'), {
+        type: 'line',
+        data: {
+            labels: ['Jan','Feb','Mar','Apr'],
+            datasets: [{
+                label: 'Savings Growth',
+                data: [
+                    savings * 0.4,
+                    savings * 0.6,
+                    savings * 0.8,
+                    savings
+                ],
+                borderColor: '#00c6ff',
+                fill: true
+            }]
+        }
+    });
+}
+
+// LOAD LIVE MARKET
+window.onload = function() {
+
+    new TradingView.widget({
+        container_id: "stock_chart",
+        symbol: "BSE:SENSEX",
+        width: "100%",
+        height: 350
+    });
+
+    new TradingView.widget({
+        container_id: "gold_chart",
+        symbol: "OANDA:XAUUSD",
+        width: "100%",
+        height: 300
+    });
+
+    new TradingView.widget({
+        container_id: "silver_chart",
+        symbol: "OANDA:XAGUSD",
+        width: "100%",
+        height: 300
+    });
+
+};
+
+</script>
+
+</body>
+</html>
